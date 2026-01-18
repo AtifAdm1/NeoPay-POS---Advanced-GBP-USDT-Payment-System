@@ -1,0 +1,3058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoPay POS - Advanced GBP/USDT Payment System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@1.2.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --secondary: #2962ff;
+            --success: #00c853;
+            --warning: #ffab00;
+            --danger: #ff1744;
+            --info: #00b8d4;
+            --light: #f5f7ff;
+            --dark: #0d153a;
+            --gray: #78909c;
+            --purple: #7c4dff;
+            --teal: #00bfa5;
+            --cyan: #00b8d4;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7ff 0%, #e3f2fd 100%);
+            color: #1a237e;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1a56ff;
+        }
+        
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark) 100%);
+            padding: 20px;
+        }
+        
+        .login-box {
+            background-color: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--teal));
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h1 {
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .login-header .logo-icon {
+            background: linear-gradient(135deg, var(--secondary), var(--purple));
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .login-header p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+        
+        .login-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f0f0f0;
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 5px;
+        }
+        
+        .login-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            transition: all 0.3s;
+            border-radius: 8px;
+        }
+        
+        .login-tab.active {
+            color: white;
+            background: linear-gradient(135deg, var(--secondary), var(--purple));
+            box-shadow: 0 4px 12px rgba(41, 98, 255, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(41, 98, 255, 0.1);
+            background: white;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .input-with-icon .form-control {
+            padding-left: 45px;
+        }
+        
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            width: 100%;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+        
+        .btn:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            20% {
+                transform: scale(25, 25);
+                opacity: 0.3;
+            }
+            100% {
+                opacity: 0;
+                transform: scale(40, 40);
+            }
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary), var(--purple));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1a56ff, #6a35ff);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(41, 98, 255, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), var(--teal));
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(135deg, #00b248, #00a08c);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 200, 83, 0.3);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #ff9100);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #e69a00, #e68200);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 171, 0, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #f50057);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #e0164a, #e0004f);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 23, 68, 0.3);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(41, 98, 255, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(41, 98, 255, 0.2);
+        }
+        
+        /* App Container */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--dark) 100%);
+            color: white;
+            padding: 25px 0;
+            transition: all 0.3s;
+            display: none;
+            box-shadow: 5px 0 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 100;
+        }
+        
+        .sidebar.active {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--secondary), var(--teal));
+        }
+        
+        .logo {
+            padding: 0 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 25px;
+        }
+        
+        .logo h1 {
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+        }
+        
+        .logo-icon-sidebar {
+            background: linear-gradient(135deg, var(--secondary), var(--purple));
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .nav-links {
+            list-style: none;
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 10px;
+        }
+        
+        .nav-links li {
+            margin-bottom: 8px;
+        }
+        
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-radius: 10px;
+            margin: 0 10px;
+            position: relative;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .nav-links a.active {
+            background: linear-gradient(90deg, rgba(41, 98, 255, 0.2), rgba(124, 77, 255, 0.1));
+            color: white;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .nav-links a.active::before {
+            content: '';
+            position: absolute;
+            right: 15px;
+            width: 8px;
+            height: 8px;
+            background: var(--secondary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        
+        .nav-links a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .nav-badge {
+            background: var(--danger);
+            color: white;
+            border-radius: 10px;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            margin-left: auto;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: none;
+            background: var(--light);
+        }
+        
+        .main-content.active {
+            display: block;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .header h2 {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .header h2 i {
+            color: var(--secondary);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .notification {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: linear-gradient(135deg, var(--danger), #f50057);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(255, 23, 68, 0.3);
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .user-details h4 {
+            font-size: 1rem;
+            margin-bottom: 3px;
+        }
+        
+        .user-details p {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        /* Stats Cards */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--purple));
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 0.9rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        
+        .card-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            background: linear-gradient(135deg, var(--secondary), var(--purple));
+            box-shadow: 0 6px 15px rgba(41, 98, 255, 0.3);
+        }
+        
+        .card-content h3 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .card-content p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .trend {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+        
+        .trend.up {
+            background-color: rgba(0, 200, 83, 0.1);
+            color: var(--success);
+        }
+        
+        .trend.down {
+            background-color: rgba(255, 23, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        /* Advanced Features */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+        
+        .feature-card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-right: 15px;
+        }
+        
+        .feature-card-header h3 {
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+        
+        /* Exchange Rate Widget */
+        .rate-widget {
+            background: linear-gradient(135deg, var(--primary), var(--dark));
+            color: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(26, 35, 126, 0.2);
+        }
+        
+        .rate-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .rate-header h3 {
+            font-size: 1.3rem;
+        }
+        
+        .rate-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 20px 0;
+            background: linear-gradient(90deg, #fff, #e3f2fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .rate-change {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .rate-change-item {
+            text-align: center;
+        }
+        
+        .rate-change-item .label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .rate-change-item .value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        /* Trading View */
+        .trading-view {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+        
+        .trading-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .timeframes {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .timeframe-btn {
+            padding: 8px 15px;
+            border: 1px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .timeframe-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .table-title {
+            font-size: 1.4rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            color: var(--gray);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            background: #f8f9ff;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        tr:hover td {
+            background: #f8f9ff;
+        }
+        
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status.completed {
+            background-color: rgba(0, 200, 83, 0.1);
+            color: var(--success);
+        }
+        
+        .status.pending {
+            background-color: rgba(255, 171, 0, 0.1);
+            color: var(--warning);
+        }
+        
+        .status.processing {
+            background-color: rgba(41, 98, 255, 0.1);
+            color: var(--secondary);
+        }
+        
+        .status.failed {
+            background-color: rgba(255, 23, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        /* POS Interface */
+        .pos-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            height: calc(100vh - 200px);
+        }
+        
+        .pos-products {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            overflow-y: auto;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+        
+        .pos-cart {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+        }
+        
+        .product-card {
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary);
+            box-shadow: 0 8px 20px rgba(41, 98, 255, 0.15);
+        }
+        
+        .product-card.active {
+            border-color: var(--secondary);
+            background: linear-gradient(135deg, rgba(41, 98, 255, 0.05), rgba(124, 77, 255, 0.05));
+        }
+        
+        .product-image {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #f0f4ff, #e8f4ff);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 1.8rem;
+            color: var(--secondary);
+        }
+        
+        /* AI Assistant */
+        .ai-assistant {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--teal);
+        }
+        
+        .ai-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .ai-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--teal), var(--cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+        
+        .ai-message {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .ai-suggestions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .ai-suggestion {
+            padding: 12px 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .ai-suggestion:hover {
+            border-color: var(--secondary);
+            background: #f8f9ff;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .pos-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .logo h1 span, .nav-links a span {
+                display: none;
+            }
+            
+            .nav-badge {
+                display: none;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .user-info {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+        }
+        
+        .toast {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid var(--success);
+            animation: slideInRight 0.3s ease-out;
+            min-width: 300px;
+        }
+        
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+        
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--secondary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Smart Contract Interaction */
+        .contract-interaction {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border: 2px solid #e0e0e0;
+        }
+        
+        .contract-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .contract-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ff6b6b, #ffa726);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+        
+        /* Risk Management */
+        .risk-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: #fff8e1;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .risk-level {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+        
+        .risk-level.medium {
+            background: var(--warning);
+        }
+        
+        .risk-level.high {
+            background: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="login-screen">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>
+                    <div class="logo-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <span>NeoPay POS</span>
+                </h1>
+                <p>Advanced GBP/USDT Payment & Treasury System</p>
+            </div>
+            
+            <div class="login-tabs">
+                <div class="login-tab active" id="merchant-tab">Merchant POS</div>
+                <div class="login-tab" id="admin-tab">Admin Dashboard</div>
+                <div class="login-tab" id="analyst-tab">Risk Analyst</div>
+            </div>
+            
+            <div id="merchant-login-form">
+                <div class="form-group">
+                    <label for="merchant-id">Merchant ID</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-store"></i>
+                        <input type="text" class="form-control" id="merchant-id" placeholder="Enter your merchant ID" value="NP001">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="merchant-pin">Secure PIN</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-control" id="merchant-pin" placeholder="Enter your 6-digit PIN" value="123456">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="input-with-icon">
+                        <i class="fas fa-fingerprint"></i>
+                        <button class="btn btn-outline">
+                            <i class="fas fa-fingerprint"></i> Biometric Login
+                        </button>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="merchant-login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Login to NeoPay POS
+                </button>
+            </div>
+            
+            <div id="admin-login-form" style="display: none;">
+                <div class="form-group">
+                    <label for="admin-username">Admin Username</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user-shield"></i>
+                        <input type="text" class="form-control" id="admin-username" placeholder="Enter admin username" value="admin">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="admin-password">Password & 2FA</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-key"></i>
+                        <input type="password" class="form-control" id="admin-password" placeholder="Enter password" value="neopay2024">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="admin-2fa">2FA Code</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                        <input type="text" class="form-control" id="admin-2fa" placeholder="Enter 6-digit 2FA code" value="123456">
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="admin-login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Login to Admin Dashboard
+                </button>
+            </div>
+            
+            <div id="analyst-login-form" style="display: none;">
+                <div class="form-group">
+                    <label for="analyst-username">Risk Analyst ID</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-chart-line"></i>
+                        <input type="text" class="form-control" id="analyst-username" placeholder="Enter analyst ID" value="risk001">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="analyst-password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-control" id="analyst-password" placeholder="Enter password" value="risk123">
+                    </div>
+                </div>
+                <button class="btn btn-warning" id="analyst-login-btn">
+                    <i class="fas fa-shield-alt"></i> Login to Risk Dashboard
+                </button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 25px; padding-top: 20px; border-top: 1px solid #eee;">
+                <p style="color: var(--gray); font-size: 0.9rem;">
+                    <i class="fas fa-shield-alt" style="color: var(--success);"></i>
+                    Enterprise-grade security with multi-chain support
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+    
+    <!-- Main Application -->
+    <div class="app-container" id="app-container" style="display: none;">
+        <!-- Admin Sidebar -->
+        <aside class="sidebar" id="admin-sidebar">
+            <div class="logo">
+                <h1>
+                    <div class="logo-icon-sidebar">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <span>NeoPay</span>
+                </h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" id="admin-dashboard-tab"><i class="fas fa-tachometer-alt-fast"></i> <span>Dashboard</span></a></li>
+                <li><a href="#" id="admin-pos-tab"><i class="fas fa-cash-register"></i> <span>POS Terminal</span></a></li>
+                <li><a href="#" id="admin-transactions-tab"><i class="fas fa-exchange-alt"></i> <span>Transactions</span> <span class="nav-badge" id="pending-tx-count">12</span></a></li>
+                <li><a href="#" id="admin-merchants-tab"><i class="fas fa-store"></i> <span>Merchants</span></a></li>
+                <li><a href="#" id="admin-conversions-tab"><i class="fas fa-sync-alt"></i> <span>Auto-Convert</span></a></li>
+                <li><a href="#" id="admin-treasury-tab"><i class="fas fa-vault"></i> <span>Treasury Vault</span></a></li>
+                <li><a href="#" id="admin-risk-tab"><i class="fas fa-shield-alt"></i> <span>Risk Management</span></a></li>
+                <li><a href="#" id="admin-reports-tab"><i class="fas fa-chart-network"></i> <span>Analytics</span></a></li>
+                <li><a href="#" id="admin-smartcontract-tab"><i class="fas fa-file-contract"></i> <span>Smart Contracts</span></a></li>
+                <li><a href="#" id="admin-settings-tab"><i class="fas fa-cogs"></i> <span>System Settings</span></a></li>
+                <li><a href="#" id="admin-logout"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+        
+        <!-- Merchant Sidebar -->
+        <aside class="sidebar" id="merchant-sidebar">
+            <div class="logo">
+                <h1>
+                    <div class="logo-icon-sidebar">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <span>Merchant POS</span>
+                </h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" id="merchant-pos-tab"><i class="fas fa-cash-register"></i> <span>POS Terminal</span></a></li>
+                <li><a href="#" id="merchant-dashboard-tab"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+                <li><a href="#" id="merchant-transactions-tab"><i class="fas fa-receipt"></i> <span>Transactions</span> <span class="nav-badge">3</span></a></li>
+                <li><a href="#" id="merchant-wallet-tab"><i class="fas fa-wallet"></i> <span>Multi-Chain Wallet</span></a></li>
+                <li><a href="#" id="merchant-settlements-tab"><i class="fas fa-money-check-alt"></i> <span>Settlements</span></a></li>
+                <li><a href="#" id="merchant-reports-tab"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+                <li><a href="#" id="merchant-logout"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+        
+        <!-- Analyst Sidebar -->
+        <aside class="sidebar" id="analyst-sidebar">
+            <div class="logo">
+                <h1>
+                    <div class="logo-icon-sidebar">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <span>Risk Control</span>
+                </h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" id="analyst-dashboard-tab"><i class="fas fa-tachometer-alt"></i> <span>Risk Dashboard</span></a></li>
+                <li><a href="#" id="analyst-monitoring-tab"><i class="fas fa-eye"></i> <span>Live Monitoring</span></a></li>
+                <li><a href="#" id="analyst-alerts-tab"><i class="fas fa-bell"></i> <span>Alerts</span> <span class="nav-badge" id="risk-alert-count">5</span></a></li>
+                <li><a href="#" id="analyst-compliance-tab"><i class="fas fa-balance-scale"></i> <span>Compliance</span></a></li>
+                <li><a href="#" id="analyst-audit-tab"><i class="fas fa-search-dollar"></i> <span>Audit Trail</span></a></li>
+                <li><a href="#" id="analyst-reports-tab"><i class="fas fa-file-alt"></i> <span>Risk Reports</span></a></li>
+                <li><a href="#" id="analyst-logout"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+        
+        <!-- Admin Main Content -->
+        <main class="main-content" id="admin-main-content">
+            <div class="header">
+                <h2><i class="fas fa-tachometer-alt-fast"></i> <span id="admin-page-title">NeoPay Admin Dashboard</span></h2>
+                <div class="user-info">
+                    <div class="header-actions">
+                        <div class="notification">
+                            <i class="fas fa-bell fa-lg"></i>
+                            <span class="notification-badge" id="admin-notification-count">8</span>
+                        </div>
+                        <button class="btn btn-outline" id="quick-convert-btn">
+                            <i class="fas fa-bolt"></i> Quick Convert
+                        </button>
+                        <button class="btn btn-success" id="ai-assistant-btn">
+                            <i class="fas fa-robot"></i> AI Assistant
+                        </button>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="user-details">
+                            <h4>System Administrator</h4>
+                            <p>Super Admin • <span id="admin-status" style="color: var(--success);">Online</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Exchange Rate Widget -->
+            <div class="rate-widget fade-in">
+                <div class="rate-header">
+                    <h3><i class="fas fa-chart-line"></i> Live Exchange Rate</h3>
+                    <div style="color: rgba(255,255,255,0.8);">
+                        <i class="fas fa-sync-alt" style="margin-right: 5px;"></i>
+                        <span id="rate-update-time">Updated just now</span>
+                    </div>
+                </div>
+                <div class="rate-value" id="live-rate-value">1 GBP = 1.2745 USDT</div>
+                <div class="rate-change">
+                    <div class="rate-change-item">
+                        <div class="label">24h Change</div>
+                        <div class="value" id="rate-change-24h" style="color: var(--success);">+1.25%</div>
+                    </div>
+                    <div class="rate-change-item">
+                        <div class="label">7 Day High</div>
+                        <div class="value">1.2812</div>
+                    </div>
+                    <div class="rate-change-item">
+                        <div class="label">7 Day Low</div>
+                        <div class="value">1.2654</div>
+                    </div>
+                    <div class="rate-change-item">
+                        <div class="label">Spread</div>
+                        <div class="value">0.02%</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="stats-cards">
+                <div class="card fade-in" style="animation-delay: 0.1s;">
+                    <div class="card-header">
+                        <div class="card-title">Total GBP Processed</div>
+                        <div class="card-icon">
+                            <i class="fas fa-pound-sign"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3>£2,847,560</h3>
+                        <p>Last 30 days • <span class="trend up"><i class="fas fa-arrow-up"></i> 15.8%</span></p>
+                        <div style="margin-top: 15px; font-size: 0.9rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Today:</span>
+                                <span style="font-weight: 600;">£84,250</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Yesterday:</span>
+                                <span>£79,120</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card fade-in" style="animation-delay: 0.2s;">
+                    <div class="card-header">
+                        <div class="card-title">USDT Treasury</div>
+                        <div class="card-icon">
+                            <i class="fab fa-usd"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3>3,627,845 USDT</h3>
+                        <p>Across all chains • <span class="trend up"><i class="fas fa-arrow-up"></i> 8.3%</span></p>
+                        <div style="margin-top: 15px; font-size: 0.9rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Ethereum:</span>
+                                <span style="color: var(--secondary);">1.2M</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Polygon:</span>
+                                <span style="color: var(--purple);">2.4M</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card fade-in" style="animation-delay: 0.3s;">
+                    <div class="card-header">
+                        <div class="card-title">Active Merchants</div>
+                        <div class="card-icon">
+                            <i class="fas fa-store"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3>428</h3>
+                        <p>Processing payments • <span class="trend up"><i class="fas fa-arrow-up"></i> 12.5%</span></p>
+                        <div style="margin-top: 15px; font-size: 0.9rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>New this month:</span>
+                                <span style="color: var(--success);">+42</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Avg. Volume:</span>
+                                <span>£6,850</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card fade-in" style="animation-delay: 0.4s;">
+                    <div class="card-header">
+                        <div class="card-title">System Health</div>
+                        <div class="card-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3>99.8%</h3>
+                        <p>Uptime • <span class="trend up"><i class="fas fa-check-circle"></i> Optimal</span></p>
+                        <div style="margin-top: 15px; font-size: 0.9rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>API Latency:</span>
+                                <span style="color: var(--success);">42ms</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Last Incident:</span>
+                                <span>14 days ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Advanced Features Grid -->
+            <div class="feature-grid">
+                <div class="feature-card fade-in" style="animation-delay: 0.5s;">
+                    <div class="feature-card-header">
+                        <div class="feature-icon" style="background: linear-gradient(135deg, var(--secondary), var(--cyan));">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h3>AI-Powered Risk Management</h3>
+                    </div>
+                    <p>Real-time transaction monitoring with machine learning algorithms detecting anomalies and potential fraud.</p>
+                    <div style="margin-top: 20px;">
+                        <div class="risk-indicator">
+                            <div class="risk-level" id="current-risk-level"></div>
+                            <span>Current Risk Level: <strong id="risk-level-text">Low</strong></span>
+                        </div>
+                        <div style="font-size: 0.9rem; color: var(--gray); margin-top: 10px;">
+                            <i class="fas fa-info-circle"></i> 12 suspicious transactions flagged in last 24h
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="feature-card fade-in" style="animation-delay: 0.6s;">
+                    <div class="feature-card-header">
+                        <div class="feature-icon" style="background: linear-gradient(135deg, var(--purple), #e91e63);">
+                            <i class="fas fa-link"></i>
+                        </div>
+                        <h3>Multi-Chain Support</h3>
+                    </div>
+                    <p>Support for Ethereum, Polygon, BSC, and Arbitrum networks with automatic gas optimization.</p>
+                    <div style="margin-top: 20px;">
+                        <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                            <div style="text-align: center;">
+                                <div style="width: 40px; height: 40px; border-radius: 8px; background: #627eea; display: flex; align-items: center; justify-content: center; color: white; margin: 0 auto 8px;">
+                                    <i class="fab fa-ethereum"></i>
+                                </div>
+                                <small>Ethereum</small>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="width: 40px; height: 40px; border-radius: 8px; background: #8247e5; display: flex; align-items: center; justify-content: center; color: white; margin: 0 auto 8px;">
+                                    <i class="fas fa-gem"></i>
+                                </div>
+                                <small>Polygon</small>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="width: 40px; height: 40px; border-radius: 8px; background: #f0b90b; display: flex; align-items: center; justify-content: center; color: white; margin: 0 auto 8px;">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                                <small>BSC</small>
+                            </div>
+                        </div>
+                        <div style="font-size: 0.9rem; color: var(--gray);">
+                            <i class="fas fa-gas-pump"></i> Gas fee optimization active
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Trading View -->
+            <div class="trading-view fade-in" style="animation-delay: 0.7s;">
+                <div class="trading-header">
+                    <h3><i class="fas fa-chart-candlestick"></i> GBP/USDT Live Chart</h3>
+                    <div class="timeframes">
+                        <button class="timeframe-btn active">1H</button>
+                        <button class="timeframe-btn">4H</button>
+                        <button class="timeframe-btn">1D</button>
+                        <button class="timeframe-btn">1W</button>
+                        <button class="timeframe-btn">1M</button>
+                    </div>
+                </div>
+                <canvas id="tradingChart" height="300"></canvas>
+            </div>
+            
+            <!-- Recent Transactions -->
+            <div class="table-container fade-in" style="animation-delay: 0.8s;">
+                <div class="table-header">
+                    <div class="table-title"><i class="fas fa-history"></i> Recent Transactions</div>
+                    <div>
+                        <button class="btn btn-outline" style="margin-right: 10px;">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i> New Transaction
+                        </button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tx ID</th>
+                            <th>Merchant</th>
+                            <th>Amount (GBP)</th>
+                            <th>USDT Value</th>
+                            <th>Rate</th>
+                            <th>Status</th>
+                            <th>Chain</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-transactions-table-body">
+                        <!-- Transactions loaded via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+        
+        <!-- Merchant Main Content -->
+        <main class="main-content" id="merchant-main-content">
+            <div class="header">
+                <h2><i class="fas fa-cash-register"></i> <span id="merchant-page-title">NeoPay POS Terminal</span></h2>
+                <div class="user-info">
+                    <div class="header-actions">
+                        <div class="notification">
+                            <i class="fas fa-bell fa-lg"></i>
+                            <span class="notification-badge" id="merchant-notification-count">3</span>
+                        </div>
+                        <button class="btn btn-success" id="merchant-quick-settle">
+                            <i class="fas fa-bolt"></i> Quick Settlement
+                        </button>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar" style="background: linear-gradient(135deg, var(--success), var(--teal));">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <div class="user-details">
+                            <h4 id="merchant-business-name">Tech Haven London</h4>
+                            <p>Merchant ID: <span id="merchant-id-display">NP001</span> • <span style="color: var(--success);">Online</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI Assistant for Merchant -->
+            <div class="ai-assistant fade-in">
+                <div class="ai-header">
+                    <div class="ai-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div>
+                        <h3>NeoPay AI Assistant</h3>
+                        <p style="color: var(--gray); font-size: 0.9rem;">Smart suggestions for your business</p>
+                    </div>
+                </div>
+                <div class="ai-message">
+                    <p><strong>Hello, Tech Haven London!</strong> Based on your transaction patterns, I recommend:</p>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        <li>Consider converting 50% of today's GBP to USDT now (rate: 1.2745)</li>
+                        <li>Your peak hours are 2-5 PM - consider dynamic pricing</li>
+                        <li>3 customers spent over £500 today - consider loyalty program</li>
+                    </ul>
+                </div>
+                <div class="ai-suggestions">
+                    <div class="ai-suggestion">
+                        <i class="fas fa-chart-line"></i> View Sales Analytics
+                    </div>
+                    <div class="ai-suggestion">
+                        <i class="fas fa-cog"></i> Optimize Conversion
+                    </div>
+                    <div class="ai-suggestion">
+                        <i class="fas fa-bell"></i> Set Price Alerts
+                    </div>
+                </div>
+            </div>
+            
+            <!-- POS Interface -->
+            <div class="pos-container fade-in">
+                <div class="pos-products">
+                    <div class="table-header" style="margin-bottom: 25px;">
+                        <div class="table-title">Products & Services</div>
+                        <button class="btn btn-outline" id="manage-products-btn">
+                            <i class="fas fa-edit"></i> Manage
+                        </button>
+                    </div>
+                    <div class="products-grid" id="products-grid">
+                        <!-- Products loaded via JS -->
+                    </div>
+                </div>
+                
+                <div class="pos-cart">
+                    <div class="pos-cart-header">
+                        <h3>Current Sale</h3>
+                        <p style="color: var(--gray); font-size: 0.9rem;">Customer pays in GBP, receives USDT value</p>
+                    </div>
+                    
+                    <div class="pos-cart-items" id="pos-cart-items" style="flex: 1; overflow-y: auto; margin: 20px 0;">
+                        <!-- Cart items loaded via JS -->
+                    </div>
+                    
+                    <div class="pos-cart-total" style="margin-top: auto;">
+                        <div class="total-row">
+                            <span>Subtotal (GBP):</span>
+                            <span>£<span id="cart-subtotal">0.00</span></span>
+                        </div>
+                        <div class="total-row">
+                            <span>Conversion Rate:</span>
+                            <span><span id="pos-conversion-rate">1.2745</span> USDT/£</span>
+                        </div>
+                        <div class="total-row">
+                            <span>Network Fee:</span>
+                            <span id="network-fee">0.50 USDT</span>
+                        </div>
+                        <div class="total-row final">
+                            <span>Total (USDT):</span>
+                            <span><span id="cart-total-usdt">0.00</span> USDT</span>
+                        </div>
+                    </div>
+                    
+                    <div class="pos-actions" style="margin-top: 20px; display: flex; gap: 10px;">
+                        <button class="btn btn-danger" id="clear-cart-btn" style="flex: 1;">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                        <button class="btn btn-primary" id="custom-amount-btn" style="flex: 1;">
+                            <i class="fas fa-keyboard"></i> Custom
+                        </button>
+                        <button class="btn btn-success" id="process-payment-btn" disabled style="flex: 2;">
+                            <i class="fas fa-credit-card"></i> Process (£<span id="payment-amount">0.00</span>)
+                        </button>
+                    </div>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: #f8f9ff; border-radius: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <small style="color: var(--gray);">Wallet Balance</small>
+                                <div style="font-size: 1.2rem; font-weight: bold; color: var(--success);">
+                                    <span id="merchant-balance">8,560.25</span> USDT
+                                </div>
+                            </div>
+                            <button class="btn btn-outline" id="view-wallet-btn">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Analyst Main Content -->
+        <main class="main-content" id="analyst-main-content">
+            <div class="header">
+                <h2><i class="fas fa-shield-alt"></i> <span id="analyst-page-title">Risk Management Dashboard</span></h2>
+                <div class="user-info">
+                    <div class="header-actions">
+                        <button class="btn btn-warning" id="generate-report-btn">
+                            <i class="fas fa-file-alt"></i> Generate Report
+                        </button>
+                        <button class="btn btn-danger" id="emergency-stop-btn">
+                            <i class="fas fa-stop-circle"></i> Emergency Stop
+                        </button>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar" style="background: linear-gradient(135deg, var(--warning), #ff6b6b);">
+                            <i class="fas fa-user-secret"></i>
+                        </div>
+                        <div class="user-details">
+                            <h4>Risk Analyst #001</h4>
+                            <p>Level 3 Access • <span style="color: var(--success);">Monitoring</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Risk Overview -->
+            <div class="stats-cards">
+                <div class="card fade-in">
+                    <div class="card-header">
+                        <div class="card-title">Active Alerts</div>
+                        <div class="card-icon" style="background: linear-gradient(135deg, var(--danger), #ff6b6b);">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3 style="color: var(--danger);">18</h3>
+                        <p>Requiring attention • <span class="trend up"><i class="fas fa-arrow-up"></i> 42%</span></p>
+                        <div style="margin-top: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>High Priority:</span>
+                                <span style="color: var(--danger); font-weight: 600;">5</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Medium:</span>
+                                <span style="color: var(--warning);">8</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card fade-in">
+                    <div class="card-header">
+                        <div class="card-title">Suspicious Transactions</div>
+                        <div class="card-icon" style="background: linear-gradient(135deg, var(--warning), #ffa726);">
+                            <i class="fas fa-search-dollar"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3 style="color: var(--warning);">47</h3>
+                        <p>Last 24 hours • <span class="trend up"><i class="fas fa-arrow-up"></i> 18%</span></p>
+                        <div style="margin-top: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Amount > £10k:</span>
+                                <span>12</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Unusual Patterns:</span>
+                                <span>28</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card fade-in">
+                    <div class="card-header">
+                        <div class="card-title">Compliance Score</div>
+                        <div class="card-icon" style="background: linear-gradient(135deg, var(--success), var(--teal));">
+                            <i class="fas fa-check-double"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3 style="color: var(--success);">98.2%</h3>
+                        <p>Regulatory compliance • <span class="trend up"><i class="fas fa-arrow-up"></i> 1.2%</span></p>
+                        <div style="margin-top: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>KYC Completed:</span>
+                                <span style="color: var(--success);">100%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Audit Ready:</span>
+                                <span style="color: var(--success);">Yes</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card fade-in">
+                    <div class="card-header">
+                        <div class="card-title">Fraud Prevention</div>
+                        <div class="card-icon" style="background: linear-gradient(135deg, var(--purple), #7b1fa2);">
+                            <i class="fas fa-shield"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3>£2.1M</h3>
+                        <p>Protected from fraud • <span class="trend up"><i class="fas fa-arrow-up"></i> 15%</span></p>
+                        <div style="margin-top: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>AI Accuracy:</span>
+                                <span style="color: var(--success);">99.7%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>False Positives:</span>
+                                <span style="color: var(--gray);">0.3%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Risk Monitoring -->
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-card-header">
+                        <div class="feature-icon" style="background: linear-gradient(135deg, var(--danger), #ff5252);">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <h3>High Risk Transactions</h3>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>Tx ID</th>
+                                    <th>Amount</th>
+                                    <th>Risk Score</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="high-risk-transactions">
+                                <!-- High risk transactions loaded via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-card-header">
+                        <div class="feature-icon" style="background: linear-gradient(135deg, var(--warning), #ffb74d);">
+                            <i class="fas fa-chart-area"></i>
+                        </div>
+                        <h3>Anomaly Detection</h3>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <canvas id="anomalyChart" height="200"></canvas>
+                        <div style="margin-top: 15px; font-size: 0.9rem; color: var(--gray);">
+                            <i class="fas fa-info-circle"></i> Unusual activity detected in 3 merchant accounts
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Smart Contract Monitoring -->
+            <div class="contract-interaction fade-in">
+                <div class="contract-header">
+                    <div class="contract-icon">
+                        <i class="fas fa-file-contract"></i>
+                    </div>
+                    <div>
+                        <h3>Smart Contract Security Monitor</h3>
+                        <p style="color: var(--gray); font-size: 0.9rem;">Real-time monitoring of treasury smart contracts</p>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div>
+                            <div style="font-weight: 600;">Treasury Contract: 0x8a3...f2c7</div>
+                            <div style="font-size: 0.9rem; color: var(--gray);">Last audit: 2 days ago • Security score: 97/100</div>
+                        </div>
+                        <div class="status completed">Verified</div>
+                    </div>
+                    <div style="background: #f8f9ff; padding: 15px; border-radius: 10px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Contract Balance:</span>
+                            <span style="font-weight: 600; color: var(--success);">1,245,800 USDT</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>Withdrawal Limit:</span>
+                            <span>£50,000 / 24h</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Multisig Required:</span>
+                            <span style="color: var(--success);">2 of 3 Signatures</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Modals -->
+    <div class="modal" id="quick-convert-modal">
+        <div class="modal-content">
+            <div class="modal-header" style="padding: 25px; border-bottom: 1px solid #eee;">
+                <h3 style="font-size: 1.4rem;"><i class="fas fa-bolt"></i> Quick Conversion</h3>
+                <button class="close-modal" id="close-quick-convert">&times;</button>
+            </div>
+            <div style="padding: 25px;">
+                <div class="form-group">
+                    <label>GBP Amount to Convert</label>
+                    <input type="number" class="form-control" id="convert-amount" value="10000" min="1000" step="100">
+                </div>
+                <div style="margin: 20px 0; padding: 20px; background: #f8f9ff; border-radius: 12px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Current Rate:</span>
+                        <span style="font-weight: 600;">1 GBP = 1.2745 USDT</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Estimated USDT:</span>
+                        <span style="font-weight: 600; color: var(--success);">12,745 USDT</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Estimated Fee:</span>
+                        <span>£25.00 (0.25%)</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Exchange Strategy</label>
+                    <select class="form-control" id="exchange-strategy">
+                        <option value="market">Market Order (Instant)</option>
+                        <option value="limit">Limit Order (Better Price)</option>
+                        <option value="twap">TWAP (Time-Weighted)</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 30px;">
+                    <button class="btn btn-success" style="flex: 1;" id="execute-conversion-btn">
+                        <i class="fas fa-play"></i> Execute Conversion
+                    </button>
+                    <button class="btn btn-outline" style="flex: 1;" id="cancel-convert-btn">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI Assistant Modal -->
+    <div class="modal" id="ai-assistant-modal">
+        <div class="modal-content">
+            <div class="modal-header" style="padding: 25px; border-bottom: 1px solid #eee;">
+                <h3 style="font-size: 1.4rem;"><i class="fas fa-robot"></i> NeoPay AI Assistant</h3>
+                <button class="close-modal" id="close-ai-assistant">&times;</button>
+            </div>
+            <div style="padding: 25px;">
+                <div style="background: #f8f9ff; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--teal), var(--cyan)); display: flex; align-items: center; justify-content: center; color: white; margin-right: 15px;">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;">Hello! I'm your AI assistant.</div>
+                            <div style="font-size: 0.9rem; color: var(--gray);">How can I help you optimize your treasury today?</div>
+                        </div>
+                    </div>
+                    <div id="ai-chat-messages" style="max-height: 300px; overflow-y: auto; margin-top: 20px;">
+                        <div style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px;">
+                            <strong>AI:</strong> I've analyzed your transaction patterns. Consider converting 30% of your GBP holdings now as rates are favorable.
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Ask the AI Assistant</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" class="form-control" id="ai-question" placeholder="Type your question...">
+                        <button class="btn btn-primary" id="ask-ai-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <div style="font-weight: 600; margin-bottom: 10px;">Quick Suggestions:</div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="ai-suggestion" data-question="Best time to convert GBP today?">
+                            Best conversion time?
+                        </button>
+                        <button class="ai-suggestion" data-question="Risk assessment for current market">
+                            Risk assessment
+                        </button>
+                        <button class="ai-suggestion" data-question="Optimize merchant settlements">
+                            Settlement optimization
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced NeoPay Application State
+        const neopayState = {
+            currentUser: null,
+            userType: null,
+            currentRate: 1.2745,
+            rateHistory: [],
+            cart: [],
+            products: [
+                { id: 1, name: "Premium Laptop", price: 1299.99, icon: "fas fa-laptop", category: "electronics" },
+                { id: 2, name: "Smartphone", price: 899.99, icon: "fas fa-mobile-alt", category: "electronics" },
+                { id: 3, name: "Wireless Headphones", price: 249.99, icon: "fas fa-headphones", category: "electronics" },
+                { id: 4, name: "Tablet", price: 599.99, icon: "fas fa-tablet-alt", category: "electronics" },
+                { id: 5, name: "Smart Watch", price: 399.99, icon: "fas fa-clock", category: "electronics" },
+                { id: 6, name: "Coffee", price: 3.50, icon: "fas fa-coffee", category: "food" },
+                { id: 7, name: "Sandwich", price: 5.99, icon: "fas fa-bread-slice", category: "food" },
+                { id: 8, name: "Bottle Water", price: 1.50, icon: "fas fa-wine-bottle", category: "food" },
+                { id: 9, name: "Service Fee", price: 50.00, icon: "fas fa-tools", category: "services" },
+                { id: 10, name: "Consultation", price: 150.00, icon: "fas fa-comments", category: "services" }
+            ],
+            merchants: [
+                { id: "NP001", name: "Tech Haven London", email: "contact@techhaven.co.uk", phone: "+44 20 7123 4567", balance: 8560.25, lastSettlement: "2023-10-15", status: "active", category: "electronics", walletAddress: "0x8a3b9c7d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b", riskScore: 12 },
+                { id: "NP002", name: "Café Neo", email: "hello@cafeneo.co.uk", phone: "+44 20 7456 7890", balance: 2450.75, lastSettlement: "2023-10-14", status: "active", category: "food", walletAddress: "0x9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8", riskScore: 8 },
+                { id: "NP003", name: "Fashion Forward", email: "info@fashionforward.com", phone: "+44 20 7980 1234", balance: 12450.30, lastSettlement: "2023-10-12", status: "active", category: "fashion", walletAddress: "0x1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0", riskScore: 25 },
+                { id: "NP004", name: "Auto Elite", email: "service@autoelite.co.uk", phone: "+44 20 7234 5678", balance: 8560.00, lastSettlement: "2023-10-10", status: "active", category: "automotive", walletAddress: "0x2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1", riskScore: 35 },
+                { id: "NP005", name: "Health Plus", email: "support@healthplus.com", phone: "+44 20 7567 8901", balance: 3560.80, lastSettlement: "2023-10-08", status: "active", category: "health", walletAddress: "0x3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2", riskScore: 15 }
+            ],
+            transactions: [],
+            riskAlerts: [
+                { id: "RA001", type: "suspicious", merchant: "NP004", amount: 12500, riskScore: 85, description: "Unusually large transaction", time: "2 hours ago", status: "pending" },
+                { id: "RA002", type: "pattern", merchant: "NP003", amount: 4500, riskScore: 72, description: "Rapid consecutive transactions", time: "4 hours ago", status: "pending" },
+                { id: "RA003", type: "velocity", merchant: "NP001", amount: 3200, riskScore: 68, description: "Transaction velocity spike", time: "6 hours ago", status: "reviewed" },
+                { id: "RA004", type: "location", merchant: "NP005", amount: 8900, riskScore: 91, description: "Geographic anomaly detected", time: "8 hours ago", status: "pending" },
+                { id: "RA005", type: "amount", merchant: "NP002", amount: 15000, riskScore: 88, description: "Amount exceeds typical pattern", time: "12 hours ago", status: "pending" }
+            ],
+            smartContracts: [
+                { address: "0x8a3b9c7d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b", name: "Main Treasury", balance: 1245800, network: "Polygon", securityScore: 97, lastAudit: "2 days ago" },
+                { address: "0x9c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0", name: "Merchant Settlement", balance: 856200, network: "Ethereum", securityScore: 95, lastAudit: "5 days ago" },
+                { address: "0x1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0", name: "Reserve Fund", balance: 500000, network: "Arbitrum", securityScore: 98, lastAudit: "1 day ago" }
+            ],
+            exchangeConnections: [
+                { name: "Binance", status: "connected", latency: 42, lastSync: "Just now", apiKey: "active" },
+                { name: "Coinbase Pro", status: "connected", latency: 56, lastSync: "2 min ago", apiKey: "active" },
+                { name: "Kraken", status: "disconnected", latency: null, lastSync: "1 hour ago", apiKey: "expired" }
+            ]
+        };
+
+        // Initialize with sample transactions
+        for (let i = 1; i <= 15; i++) {
+            const merchant = neopayState.merchants[Math.floor(Math.random() * neopayState.merchants.length)];
+            const amountGBP = Math.floor(Math.random() * 5000) + 100;
+            const rate = 1.2745 + (Math.random() * 0.01 - 0.005);
+            const amountUSDT = amountGBP * rate;
+            
+            neopayState.transactions.push({
+                id: `NTX${1000 + i}`,
+                merchantId: merchant.id,
+                merchantName: merchant.name,
+                amountGBP: amountGBP,
+                amountUSDT: parseFloat(amountUSDT.toFixed(2)),
+                rate: parseFloat(rate.toFixed(4)),
+                status: Math.random() > 0.1 ? "completed" : "pending",
+                chain: ["Ethereum", "Polygon", "BSC"][Math.floor(Math.random() * 3)],
+                timestamp: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toLocaleString('en-GB'),
+                riskScore: Math.floor(Math.random() * 30) + 10
+            });
+        }
+
+        // DOM Elements
+        const loginScreen = document.getElementById('login-screen');
+        const appContainer = document.getElementById('app-container');
+        const toastContainer = document.getElementById('toast-container');
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeLogin();
+            initializeRateSimulation();
+            initializeCharts();
+            
+            // Show welcome message
+            setTimeout(() => {
+                showToast("Welcome to NeoPay POS System", "Enterprise-grade GBP/USDT payment platform loaded successfully.");
+            }, 1000);
+        });
+
+        // Initialize login system
+        function initializeLogin() {
+            // Login tabs
+            document.getElementById('merchant-tab').addEventListener('click', () => switchLoginTab('merchant'));
+            document.getElementById('admin-tab').addEventListener('click', () => switchLoginTab('admin'));
+            document.getElementById('analyst-tab').addEventListener('click', () => switchLoginTab('analyst'));
+            
+            // Login buttons
+            document.getElementById('merchant-login-btn').addEventListener('click', () => login('merchant'));
+            document.getElementById('admin-login-btn').addEventListener('click', () => login('admin'));
+            document.getElementById('analyst-login-btn').addEventListener('click', () => login('analyst'));
+            
+            // Logout buttons
+            document.getElementById('admin-logout').addEventListener('click', logout);
+            document.getElementById('merchant-logout').addEventListener('click', logout);
+            document.getElementById('analyst-logout').addEventListener('click', logout);
+        }
+
+        // Switch login tab
+        function switchLoginTab(tab) {
+            document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            
+            document.getElementById('merchant-login-form').style.display = 'none';
+            document.getElementById('admin-login-form').style.display = 'none';
+            document.getElementById('analyst-login-form').style.display = 'none';
+            
+            document.getElementById(`${tab}-login-form`).style.display = 'block';
+        }
+
+        // Login function
+        function login(userType) {
+            let authenticated = false;
+            
+            switch(userType) {
+                case 'merchant':
+                    const merchantId = document.getElementById('merchant-id').value;
+                    const pin = document.getElementById('merchant-pin').value;
+                    
+                    if (merchantId && pin) {
+                        const merchant = neopayState.merchants.find(m => m.id === merchantId);
+                        if (merchant) {
+                            neopayState.currentUser = merchant;
+                            neopayState.userType = 'merchant';
+                            authenticated = true;
+                        }
+                    }
+                    break;
+                    
+                case 'admin':
+                    const username = document.getElementById('admin-username').value;
+                    const password = document.getElementById('admin-password').value;
+                    const twoFA = document.getElementById('admin-2fa').value;
+                    
+                    if (username === 'admin' && password === 'neopay2024' && twoFA === '123456') {
+                        neopayState.currentUser = { name: 'System Administrator', role: 'admin' };
+                        neopayState.userType = 'admin';
+                        authenticated = true;
+                    }
+                    break;
+                    
+                case 'analyst':
+                    const analystId = document.getElementById('analyst-username').value;
+                    const analystPass = document.getElementById('analyst-password').value;
+                    
+                    if (analystId === 'risk001' && analystPass === 'risk123') {
+                        neopayState.currentUser = { name: 'Risk Analyst #001', role: 'analyst' };
+                        neopayState.userType = 'analyst';
+                        authenticated = true;
+                    }
+                    break;
+            }
+            
+            if (authenticated) {
+                loginScreen.style.display = 'none';
+                appContainer.style.display = 'flex';
+                
+                // Hide all sidebars and content
+                document.querySelectorAll('.sidebar').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('.main-content').forEach(m => m.classList.remove('active'));
+                
+                // Show appropriate sidebar and content
+                document.getElementById(`${neopayState.userType}-sidebar`).classList.add('active');
+                document.getElementById(`${neopayState.userType}-main-content`).classList.add('active');
+                
+                // Initialize the appropriate interface
+                switch(neopayState.userType) {
+                    case 'admin':
+                        initializeAdminInterface();
+                        break;
+                    case 'merchant':
+                        initializeMerchantInterface();
+                        break;
+                    case 'analyst':
+                        initializeAnalystInterface();
+                        break;
+                }
+                
+                showToast(`Welcome, ${neopayState.currentUser.name || neopayState.currentUser.id}!`, 
+                    `Successfully logged into NeoPay ${neopayState.userType === 'admin' ? 'Admin Dashboard' : 
+                    neopayState.userType === 'analyst' ? 'Risk Dashboard' : 'POS Terminal'}`);
+            } else {
+                showToast("Login Failed", "Invalid credentials. Please try again.", "error");
+            }
+        }
+
+        // Initialize admin interface
+        function initializeAdminInterface() {
+            // Load data
+            loadAdminTransactions();
+            updateRiskIndicator();
+            updateExchangeRateWidget();
+            
+            // Set up navigation
+            setupAdminNavigation();
+            
+            // Set up buttons
+            document.getElementById('quick-convert-btn').addEventListener('click', () => {
+                document.getElementById('quick-convert-modal').classList.add('active');
+            });
+            
+            document.getElementById('ai-assistant-btn').addEventListener('click', () => {
+                document.getElementById('ai-assistant-modal').classList.add('active');
+            });
+            
+            // Set up quick convert modal
+            setupQuickConvertModal();
+            
+            // Set up AI assistant
+            setupAIAssistant();
+        }
+
+        // Initialize merchant interface
+        function initializeMerchantInterface() {
+            // Load products
+            loadProducts();
+            updateMerchantUI();
+            
+            // Set up navigation
+            setupMerchantNavigation();
+            
+            // Set up POS functionality
+            setupPOSFunctionality();
+        }
+
+        // Initialize analyst interface
+        function initializeAnalystInterface() {
+            // Load risk data
+            loadRiskAlerts();
+            initializeAnomalyChart();
+            updateRiskCounts();
+            
+            // Set up navigation
+            setupAnalystNavigation();
+            
+            // Set up emergency stop
+            document.getElementById('emergency-stop-btn').addEventListener('click', () => {
+                if (confirm("Are you sure you want to trigger emergency stop? This will halt all transactions.")) {
+                    showToast("Emergency Stop Activated", "All transactions have been suspended. Contact security team.", "warning");
+                }
+            });
+        }
+
+        // Set up admin navigation
+        function setupAdminNavigation() {
+            const navLinks = document.querySelectorAll('#admin-sidebar .nav-links a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    if (this.id === 'admin-logout') return;
+                    
+                    // Update active state
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update page title
+                    const pageTitles = {
+                        'admin-dashboard-tab': 'NeoPay Admin Dashboard',
+                        'admin-pos-tab': 'POS Management',
+                        'admin-transactions-tab': 'Transaction Monitoring',
+                        'admin-merchants-tab': 'Merchant Management',
+                        'admin-conversions-tab': 'Auto-Conversion Engine',
+                        'admin-treasury-tab': 'Treasury Vault',
+                        'admin-risk-tab': 'Risk Management',
+                        'admin-reports-tab': 'Advanced Analytics',
+                        'admin-smartcontract-tab': 'Smart Contracts',
+                        'admin-settings-tab': 'System Settings'
+                    };
+                    
+                    document.getElementById('admin-page-title').textContent = pageTitles[this.id] || 'Dashboard';
+                    
+                    // In a full app, this would load different content
+                    showToast("Navigation", `Switched to ${pageTitles[this.id]}`);
+                });
+            });
+        }
+
+        // Set up merchant navigation
+        function setupMerchantNavigation() {
+            const navLinks = document.querySelectorAll('#merchant-sidebar .nav-links a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    if (this.id === 'merchant-logout') return;
+                    
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update page title
+                    const pageTitles = {
+                        'merchant-pos-tab': 'NeoPay POS Terminal',
+                        'merchant-dashboard-tab': 'Merchant Dashboard',
+                        'merchant-transactions-tab': 'Transaction History',
+                        'merchant-wallet-tab': 'Multi-Chain Wallet',
+                        'merchant-settlements-tab': 'Settlements',
+                        'merchant-reports-tab': 'Business Reports'
+                    };
+                    
+                    document.getElementById('merchant-page-title').textContent = pageTitles[this.id] || 'POS Terminal';
+                });
+            });
+        }
+
+        // Set up analyst navigation
+        function setupAnalystNavigation() {
+            const navLinks = document.querySelectorAll('#analyst-sidebar .nav-links a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    if (this.id === 'analyst-logout') return;
+                    
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update page title
+                    const pageTitles = {
+                        'analyst-dashboard-tab': 'Risk Management Dashboard',
+                        'analyst-monitoring-tab': 'Live Monitoring',
+                        'analyst-alerts-tab': 'Risk Alerts',
+                        'analyst-compliance-tab': 'Compliance Monitoring',
+                        'analyst-audit-tab': 'Audit Trail',
+                        'analyst-reports-tab': 'Risk Reports'
+                    };
+                    
+                    document.getElementById('analyst-page-title').textContent = pageTitles[this.id] || 'Risk Dashboard';
+                });
+            });
+        }
+
+        // Set up POS functionality
+        function setupPOSFunctionality() {
+            // Clear cart
+            document.getElementById('clear-cart-btn').addEventListener('click', clearCart);
+            
+            // Process payment
+            document.getElementById('process-payment-btn').addEventListener('click', () => {
+                const subtotal = neopayState.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                if (subtotal > 0) {
+                    processPayment();
+                }
+            });
+            
+            // Custom amount
+            document.getElementById('custom-amount-btn').addEventListener('click', () => {
+                addCustomProduct();
+            });
+            
+            // Quick settlement
+            document.getElementById('merchant-quick-settle').addEventListener('click', () => {
+                if (neopayState.currentUser.balance > 0) {
+                    if (confirm(`Request settlement of ${neopayState.currentUser.balance.toFixed(2)} USDT?`)) {
+                        showToast("Settlement Requested", `${neopayState.currentUser.balance.toFixed(2)} USDT settlement initiated.`, "success");
+                        neopayState.currentUser.balance = 0;
+                        updateMerchantUI();
+                    }
+                } else {
+                    showToast("No Balance", "No USDT balance available for settlement.", "warning");
+                }
+            });
+        }
+
+        // Load products for POS
+        function loadProducts() {
+            const grid = document.getElementById('products-grid');
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+            
+            neopayState.products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-image">
+                        <i class="${product.icon}"></i>
+                    </div>
+                    <h4>${product.name}</h4>
+                    <p>£${product.price.toFixed(2)}</p>
+                    <small style="color: var(--gray);">${product.category}</small>
+                `;
+                
+                card.addEventListener('click', () => {
+                    addProductToCart(product.id);
+                    card.classList.add('active');
+                    setTimeout(() => card.classList.remove('active'), 300);
+                });
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Add product to cart
+        function addProductToCart(productId) {
+            const product = neopayState.products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const existingItem = neopayState.cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                neopayState.cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1
+                });
+            }
+            
+            updateCartDisplay();
+        }
+
+        // Add custom product
+        function addCustomProduct() {
+            const amount = parseFloat(prompt("Enter custom amount in GBP:"));
+            if (amount && amount > 0) {
+                neopayState.cart.push({
+                    id: Date.now(),
+                    name: "Custom Amount",
+                    price: amount,
+                    quantity: 1
+                });
+                updateCartDisplay();
+            }
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('pos-cart-items');
+            const subtotalElement = document.getElementById('cart-subtotal');
+            const totalUsdtElement = document.getElementById('cart-total-usdt');
+            const paymentAmountElement = document.getElementById('payment-amount');
+            const processPaymentBtn = document.getElementById('process-payment-btn');
+            
+            if (neopayState.cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px; color: var(--gray);">
+                        <i class="fas fa-shopping-cart fa-3x" style="margin-bottom: 15px;"></i>
+                        <p>No items added yet</p>
+                        <p style="font-size: 0.9rem;">Add products or enter a custom amount</p>
+                    </div>
+                `;
+                subtotalElement.textContent = '0.00';
+                totalUsdtElement.textContent = '0.00';
+                paymentAmountElement.textContent = '0.00';
+                processPaymentBtn.disabled = true;
+                return;
+            }
+            
+            // Calculate totals
+            const subtotal = neopayState.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const totalUsdt = subtotal * neopayState.currentRate;
+            const networkFee = 0.50;
+            const finalUsdt = totalUsdt - networkFee;
+            
+            // Update UI
+            subtotalElement.textContent = subtotal.toFixed(2);
+            totalUsdtElement.textContent = finalUsdt.toFixed(2);
+            paymentAmountElement.textContent = subtotal.toFixed(2);
+            processPaymentBtn.disabled = false;
+            
+            // Update cart items
+            cartItems.innerHTML = '';
+            
+            neopayState.cart.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'cart-item';
+                itemElement.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0;">
+                        <div>
+                            <h4 style="margin-bottom: 5px;">${item.name}</h4>
+                            <p style="color: var(--gray); font-size: 0.9rem;">£${item.price.toFixed(2)} each</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <button onclick="updateCartQuantity(${item.id}, -1)" style="width: 30px; height: 30px; border-radius: 50%; border: 1px solid #ddd; background: white; cursor: pointer;">-</button>
+                                <span style="font-weight: 600;">${item.quantity}</span>
+                                <button onclick="updateCartQuantity(${item.id}, 1)" style="width: 30px; height: 30px; border-radius: 50%; border: 1px solid #ddd; background: white; cursor: pointer;">+</button>
+                            </div>
+                            <div style="font-weight: bold; min-width: 80px; text-align: right;">
+                                £${(item.price * item.quantity).toFixed(2)}
+                            </div>
+                            <button onclick="removeCartItem(${item.id})" style="background: none; border: none; color: var(--danger); cursor: pointer;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                cartItems.appendChild(itemElement);
+            });
+        }
+
+        // Update cart quantity
+        function updateCartQuantity(productId, change) {
+            const item = neopayState.cart.find(item => item.id === productId);
+            if (!item) return;
+            
+            item.quantity += change;
+            
+            if (item.quantity <= 0) {
+                neopayState.cart = neopayState.cart.filter(item => item.id !== productId);
+            }
+            
+            updateCartDisplay();
+        }
+
+        // Remove cart item
+        function removeCartItem(productId) {
+            neopayState.cart = neopayState.cart.filter(item => item.id !== productId);
+            updateCartDisplay();
+        }
+
+        // Clear cart
+        function clearCart() {
+            neopayState.cart = [];
+            updateCartDisplay();
+        }
+
+        // Process payment
+        function processPayment() {
+            const subtotal = neopayState.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const totalUsdt = subtotal * neopayState.currentRate;
+            const networkFee = 0.50;
+            const finalUsdt = totalUsdt - networkFee;
+            
+            // Create transaction
+            const transaction = {
+                id: `NTX${1000 + neopayState.transactions.length + 1}`,
+                merchantId: neopayState.currentUser.id,
+                merchantName: neopayState.currentUser.name,
+                amountGBP: subtotal,
+                amountUSDT: parseFloat(finalUsdt.toFixed(2)),
+                rate: neopayState.currentRate,
+                status: "completed",
+                chain: "Polygon",
+                timestamp: new Date().toLocaleString('en-GB'),
+                riskScore: Math.floor(Math.random() * 30)
+            };
+            
+            // Add to transactions
+            neopayState.transactions.unshift(transaction);
+            
+            // Update merchant balance
+            neopayState.currentUser.balance += finalUsdt;
+            
+            // Update UI
+            updateMerchantUI();
+            updateCartDisplay();
+            
+            // Show success
+            showToast("Payment Processed", 
+                `£${subtotal.toFixed(2)} converted to ${finalUsdt.toFixed(2)} USDT at rate ${neopayState.currentRate.toFixed(4)}`, 
+                "success");
+            
+            // Clear cart
+            clearCart();
+        }
+
+        // Update merchant UI
+        function updateMerchantUI() {
+            document.getElementById('merchant-balance').textContent = neopayState.currentUser.balance.toFixed(2);
+            document.getElementById('pos-conversion-rate').textContent = neopayState.currentRate.toFixed(4);
+        }
+
+        // Load admin transactions
+        function loadAdminTransactions() {
+            const tbody = document.getElementById('admin-transactions-table-body');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            neopayState.transactions.slice(0, 8).forEach(tx => {
+                const statusClass = tx.status === "completed" ? "completed" : 
+                                  tx.status === "pending" ? "pending" : 
+                                  tx.status === "processing" ? "processing" : "failed";
+                
+                const riskColor = tx.riskScore < 30 ? 'var(--success)' : 
+                                 tx.riskScore < 70 ? 'var(--warning)' : 'var(--danger)';
+                
+                const row = `
+                    <tr>
+                        <td><strong>${tx.id}</strong></td>
+                        <td>${tx.merchantName}</td>
+                        <td>£${tx.amountGBP.toFixed(2)}</td>
+                        <td>${tx.amountUSDT.toFixed(2)} USDT</td>
+                        <td>${tx.rate.toFixed(4)}</td>
+                        <td><span class="status ${statusClass}">${tx.status}</span></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 5px;">
+                                <div style="width: 8px; height: 8px; border-radius: 50%; background: ${riskColor};"></div>
+                                ${tx.chain}
+                            </div>
+                        </td>
+                        <td>${tx.timestamp}</td>
+                    </tr>
+                `;
+                
+                tbody.innerHTML += row;
+            });
+            
+            // Update pending count
+            const pendingCount = neopayState.transactions.filter(tx => tx.status === 'pending').length;
+            document.getElementById('pending-tx-count').textContent = pendingCount;
+        }
+
+        // Update risk indicator
+        function updateRiskIndicator() {
+            const riskLevel = document.getElementById('current-risk-level');
+            const riskText = document.getElementById('risk-level-text');
+            
+            // Calculate average risk score
+            const avgRisk = neopayState.transactions.length > 0 ? 
+                neopayState.transactions.reduce((sum, tx) => sum + tx.riskScore, 0) / neopayState.transactions.length : 20;
+            
+            if (avgRisk < 30) {
+                riskLevel.className = 'risk-level';
+                riskLevel.style.background = 'var(--success)';
+                riskText.textContent = 'Low';
+                riskText.style.color = 'var(--success)';
+            } else if (avgRisk < 70) {
+                riskLevel.className = 'risk-level medium';
+                riskLevel.style.background = 'var(--warning)';
+                riskText.textContent = 'Medium';
+                riskText.style.color = 'var(--warning)';
+            } else {
+                riskLevel.className = 'risk-level high';
+                riskLevel.style.background = 'var(--danger)';
+                riskText.textContent = 'High';
+                riskText.style.color = 'var(--danger)';
+            }
+        }
+
+        // Update exchange rate widget
+        function updateExchangeRateWidget() {
+            document.getElementById('live-rate-value').textContent = `1 GBP = ${neopayState.currentRate.toFixed(4)} USDT`;
+            document.getElementById('rate-update-time').textContent = 'Updated just now';
+        }
+
+        // Load risk alerts
+        function loadRiskAlerts() {
+            const tbody = document.getElementById('high-risk-transactions');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            neopayState.riskAlerts.forEach(alert => {
+                const row = `
+                    <tr>
+                        <td><strong>${alert.id}</strong></td>
+                        <td>£${alert.amount.toLocaleString()}</td>
+                        <td>
+                            <div style="background: ${alert.riskScore > 80 ? 'var(--danger)' : 'var(--warning)'}; 
+                                 color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; display: inline-block;">
+                                ${alert.riskScore}/100
+                            </div>
+                        </td>
+                        <td>
+                            <button onclick="reviewAlert('${alert.id}')" style="padding: 4px 8px; background: var(--secondary); color: white; border: none; border-radius: 4px; font-size: 0.8rem; cursor: pointer;">
+                                Review
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Update risk counts
+        function updateRiskCounts() {
+            const highRiskCount = neopayState.riskAlerts.filter(a => a.riskScore > 80).length;
+            const pendingCount = neopayState.riskAlerts.filter(a => a.status === 'pending').length;
+            
+            document.getElementById('risk-alert-count').textContent = pendingCount;
+        }
+
+        // Review alert
+        function reviewAlert(alertId) {
+            const alert = neopayState.riskAlerts.find(a => a.id === alertId);
+            if (alert) {
+                alert.status = 'reviewed';
+                updateRiskCounts();
+                showToast("Alert Reviewed", `Alert ${alertId} marked as reviewed.`, "success");
+            }
+        }
+
+        // Set up quick convert modal
+        function setupQuickConvertModal() {
+            const amountInput = document.getElementById('convert-amount');
+            const convertBtn = document.getElementById('execute-conversion-btn');
+            
+            amountInput.addEventListener('input', () => {
+                const amount = parseFloat(amountInput.value) || 0;
+                const usdt = amount * neopayState.currentRate;
+                const fee = amount * 0.0025;
+                
+                // Update display (in a real app, this would update the UI)
+            });
+            
+            convertBtn.addEventListener('click', () => {
+                const amount = parseFloat(amountInput.value) || 0;
+                if (amount >= 1000) {
+                    document.getElementById('quick-convert-modal').classList.remove('active');
+                    showToast("Conversion Executed", 
+                        `£${amount.toLocaleString()} conversion initiated. Estimated USDT: ${(amount * neopayState.currentRate).toLocaleString()}`,
+                        "success");
+                } else {
+                    showToast("Minimum Amount", "Minimum conversion amount is £1,000", "warning");
+                }
+            });
+            
+            // Close buttons
+            document.getElementById('close-quick-convert').addEventListener('click', () => {
+                document.getElementById('quick-convert-modal').classList.remove('active');
+            });
+            
+            document.getElementById('cancel-convert-btn').addEventListener('click', () => {
+                document.getElementById('quick-convert-modal').classList.remove('active');
+            });
+        }
+
+        // Set up AI assistant
+        function setupAIAssistant() {
+            const askBtn = document.getElementById('ask-ai-btn');
+            const questionInput = document.getElementById('ai-question');
+            const chatMessages = document.getElementById('ai-chat-messages');
+            
+            askBtn.addEventListener('click', () => {
+                const question = questionInput.value.trim();
+                if (question) {
+                    // Add user message
+                    const userMsg = document.createElement('div');
+                    userMsg.innerHTML = `<strong>You:</strong> ${question}`;
+                    userMsg.style.background = 'white';
+                    userMsg.style.padding = '15px';
+                    userMsg.style.borderRadius = '10px';
+                    userMsg.style.marginBottom = '10px';
+                    chatMessages.appendChild(userMsg);
+                    
+                    // Generate AI response
+                    setTimeout(() => {
+                        const responses = [
+                            "Based on current market conditions, I recommend converting 30% of your GBP holdings now.",
+                            "I detect a slight downward trend in GBP/USDT. Consider waiting 2-3 hours for better rates.",
+                            "Your transaction patterns show optimal conversion times between 2-4 PM GMT.",
+                            "Risk assessment: Current market volatility is low (2.3%), favorable for conversion.",
+                            "I suggest implementing a TWAP strategy for large conversions to minimize market impact."
+                        ];
+                        
+                        const aiMsg = document.createElement('div');
+                        aiMsg.innerHTML = `<strong>AI:</strong> ${responses[Math.floor(Math.random() * responses.length)]}`;
+                        aiMsg.style.background = '#f0f7ff';
+                        aiMsg.style.padding = '15px';
+                        aiMsg.style.borderRadius = '10px';
+                        aiMsg.style.marginBottom = '10px';
+                        chatMessages.appendChild(aiMsg);
+                        
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }, 1000);
+                    
+                    questionInput.value = '';
+                }
+            });
+            
+            // Quick suggestion buttons
+            document.querySelectorAll('.ai-suggestion[data-question]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    questionInput.value = this.dataset.question;
+                });
+            });
+            
+            // Close button
+            document.getElementById('close-ai-assistant').addEventListener('click', () => {
+                document.getElementById('ai-assistant-modal').classList.remove('active');
+            });
+        }
+
+        // Initialize rate simulation
+        function initializeRateSimulation() {
+            // Generate rate history
+            for (let i = 0; i < 24; i++) {
+                neopayState.rateHistory.push({
+                    time: i + 1,
+                    rate: 1.2745 + (Math.random() * 0.02 - 0.01)
+                });
+            }
+            
+            // Update rate every 30 seconds
+            setInterval(() => {
+                const change = (Math.random() * 0.01 - 0.005);
+                neopayState.currentRate += change;
+                neopayState.currentRate = Math.max(1.25, Math.min(1.30, neopayState.currentRate));
+                
+                // Update rate history
+                neopayState.rateHistory.shift();
+                neopayState.rateHistory.push({
+                    time: neopayState.rateHistory.length + 1,
+                    rate: neopayState.currentRate
+                });
+                
+                // Update UI
+                updateExchangeRateWidget();
+                if (neopayState.userType === 'merchant') {
+                    updateMerchantUI();
+                }
+                
+                // Update charts
+                updateTradingChart();
+                
+                // Occasionally show rate change toast
+                if (Math.abs(change) > 0.003) {
+                    showToast("Rate Alert", 
+                        `GBP/USDT ${change > 0 ? 'increased' : 'decreased'} by ${Math.abs(change * 100).toFixed(2)}%`,
+                        change > 0 ? "success" : "warning");
+                }
+            }, 30000);
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Trading chart
+            const tradingCtx = document.getElementById('tradingChart').getContext('2d');
+            
+            // Generate candlestick data
+            const candlestickData = [];
+            for (let i = 0; i < 50; i++) {
+                const open = 1.27 + Math.random() * 0.01;
+                const close = open + (Math.random() * 0.008 - 0.004);
+                const high = Math.max(open, close) + Math.random() * 0.002;
+                const low = Math.min(open, close) - Math.random() * 0.002;
+                
+                candlestickData.push({
+                    x: i,
+                    o: open,
+                    h: high,
+                    l: low,
+                    c: close
+                });
+            }
+            
+            neopayState.tradingChart = new Chart(tradingCtx, {
+                type: 'candlestick',
+                data: {
+                    datasets: [{
+                        label: 'GBP/USDT',
+                        data: candlestickData,
+                        color: {
+                            up: 'rgba(0, 200, 83, 0.8)',
+                            down: 'rgba(255, 23, 68, 0.8)',
+                            unchanged: 'rgba(158, 158, 158, 0.8)'
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        zoom: {
+                            zoom: {
+                                wheel: {
+                                    enabled: true
+                                },
+                                pinch: {
+                                    enabled: true
+                                },
+                                mode: 'x'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear'
+                        },
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+            
+            // Timeframe buttons
+            document.querySelectorAll('.timeframe-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // In a real app, this would fetch new data for the selected timeframe
+                    showToast("Timeframe Changed", `Switched to ${this.textContent} timeframe`);
+                });
+            });
+        }
+
+        // Initialize anomaly chart for risk dashboard
+        function initializeAnomalyChart() {
+            const anomalyCtx = document.getElementById('anomalyChart').getContext('2d');
+            
+            const anomalyData = {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [
+                    {
+                        label: 'Normal Transactions',
+                        data: [450, 520, 480, 510, 490, 380, 420],
+                        borderColor: 'rgba(41, 98, 255, 0.8)',
+                        backgroundColor: 'rgba(41, 98, 255, 0.1)',
+                        fill: true
+                    },
+                    {
+                        label: 'Anomalies Detected',
+                        data: [12, 8, 15, 10, 18, 5, 22],
+                        borderColor: 'rgba(255, 23, 68, 0.8)',
+                        backgroundColor: 'rgba(255, 23, 68, 0.1)',
+                        fill: true
+                    }
+                ]
+            };
+            
+            new Chart(anomalyCtx, {
+                type: 'line',
+                data: anomalyData,
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update trading chart
+        function updateTradingChart() {
+            if (!neopayState.tradingChart) return;
+            
+            // Add new data point
+            const lastData = neopayState.tradingChart.data.datasets[0].data;
+            const lastClose = lastData[lastData.length - 1].c;
+            const newClose = neopayState.currentRate;
+            const newHigh = Math.max(lastClose, newClose) + Math.random() * 0.001;
+            const newLow = Math.min(lastClose, newClose) - Math.random() * 0.001;
+            
+            lastData.push({
+                x: lastData.length,
+                o: lastClose,
+                h: newHigh,
+                l: newLow,
+                c: newClose
+            });
+            
+            // Remove first data point if too many
+            if (lastData.length > 100) {
+                lastData.shift();
+            }
+            
+            neopayState.tradingChart.update('none');
+        }
+
+        // Show toast notification
+        function showToast(title, message, type = "success") {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'error' ? 'error' : type === 'warning' ? 'warning' : ''}`;
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                    <div style="width: 40px; height: 40px; border-radius: 10px; background: ${type === 'error' ? 'var(--danger)' : type === 'warning' ? 'var(--warning)' : 'var(--success)'}; 
+                         display: flex; align-items: center; justify-content: center; color: white; margin-right: 15px;">
+                        <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'warning' ? 'exclamation-circle' : 'check-circle'}"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">${title}</div>
+                        <div style="font-size: 0.9rem; color: var(--gray);">${message}</div>
+                    </div>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s ease-out reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+            
+            // Click to dismiss
+            toast.addEventListener('click', () => {
+                toast.style.animation = 'slideInRight 0.3s ease-out reverse';
+                setTimeout(() => toast.remove(), 300);
+            });
+        }
+
+        // Logout function
+        function logout() {
+            neopayState.currentUser = null;
+            neopayState.userType = null;
+            neopayState.cart = [];
+            
+            // Hide app, show login
+            appContainer.style.display = 'none';
+            loginScreen.style.display = 'flex';
+            
+            // Reset sidebars
+            document.querySelectorAll('.sidebar').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.main-content').forEach(m => m.classList.remove('active'));
+            
+            // Reset login forms
+            switchLoginTab('merchant');
+            
+            showToast("Logged Out", "You have been successfully logged out.");
+        }
+
+        // Make functions available globally
+        window.updateCartQuantity = updateCartQuantity;
+        window.removeCartItem = removeCartItem;
+        window.reviewAlert = reviewAlert;
+    </script>
+</body>
+</html>
